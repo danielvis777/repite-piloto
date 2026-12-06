@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#0d0f12">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Repite</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{background:#0d0f12;display:flex;justify-content:center;padding:14px 0;min-height:100vh;align-items:flex-start}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+  .app{width:360px;max-width:100%;background:#0d0f12;color:#e9edf3;border:1px solid #262b33;border-radius:18px;position:relative;font-family:Inter,system-ui,-apple-system,sans-serif;overflow:hidden}
+  .hd{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 10px}
+  .brand{font-size:14px;font-weight:700;letter-spacing:.15em}
+  .brand i{color:#22c55e;font-style:normal}
+  .balbox{text-align:right;line-height:1.1}
+  .bal{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+  .bl{font-size:9.5px;color:#8b95a5;letter-spacing:.06em}
+  .tabs{display:flex;border-top:1px solid #1b1f25;border-bottom:1px solid #1b1f25;background:#111418}
+  .tab{flex:1;padding:9px 2px;font-size:10.5px;color:#8b95a5;text-align:center;cursor:pointer;border-bottom:2px solid transparent}
+  .tab.on{color:#e9edf3;border-bottom-color:#22c55e;background:#171a1f}
+  .view{display:none;padding:13px 14px 16px}
+  .view.on{display:block}
+  .hud{display:flex;justify-content:space-between;font-size:10.5px;color:#8b95a5;margin-bottom:7px;font-variant-numeric:tabular-nums}
+  .hud b{color:#e9edf3}
+  .pot{text-align:center;font-size:11px;color:#8b95a5;margin-bottom:7px;font-variant-numeric:tabular-nums}
+  .pot b{color:#22c55e;font-size:15px;font-weight:700}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px}
+  .pad{height:72px;border-radius:13px;border:1px solid #2a3038;background:#171a1f;cursor:pointer;transition:background .08s,transform .08s,border-color .08s}
+  .pad:active{transform:scale(.97)}
+  .pad.on{border-color:transparent}
+  .pad[data-i="0"].on{background:#22c55e}
+  .pad[data-i="1"].on{background:#3b82f6}
+  .pad[data-i="2"].on{background:#f59e0b}
+  .pad[data-i="3"].on{background:#a855f7}
+  .pad.lock{opacity:.4;cursor:default}
+  .msg{font-size:11.5px;color:#8b95a5;text-align:center;min-height:28px;margin-bottom:7px;line-height:1.4}
+  .msg.good{color:#22c55e}
+  .msg.bad{color:#ef4444}
+  .btn{width:100%;border:0;border-radius:10px;padding:11px;font-size:12.5px;font-weight:600;background:#e9edf3;color:#0d0f12;cursor:pointer;font-family:inherit}
+  .btn:disabled{opacity:.35;cursor:default}
+  .btn.g{background:#22c55e;color:#04170a}
+  .btn.gh{background:transparent;color:#e9edf3;border:1px solid #2f3641}
+  .btn.sm{padding:8px;font-size:10.5px}
+  .row{display:flex;gap:7px}
+  .lbl{font-size:9.5px;letter-spacing:.09em;color:#8b95a5;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+  .lbl button{background:none;border:0;color:#8b95a5;font-size:9.5px;cursor:pointer;font-family:inherit;text-decoration:underline;padding:0}
+  .goal{height:5px;border-radius:99px;background:#1e222a;overflow:hidden;margin-bottom:5px}
+  .goal i{display:block;height:100%;width:0;background:#22c55e;transition:width .3s}
+  .gr{display:flex;justify-content:space-between;font-size:9.5px;color:#8b95a5;margin-bottom:8px;font-variant-numeric:tabular-nums}
+  .inp{width:100%;background:#171a1f;border:1px solid #2a3038;border-radius:9px;padding:9px;color:#e9edf3;font-size:11px;font-family:inherit;margin-bottom:7px}
+  .inp::placeholder{color:#5d6674}
+  .hist{font-size:10px;color:#8b95a5;font-variant-numeric:tabular-nums}
+  .hist div{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid #1b1f25}
+  .hist span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hist .in{color:#22c55e;white-space:nowrap}
+  .hist .out{color:#ef4444;white-space:nowrap}
+  .kpis{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px}
+  .kpi{background:#14171c;border:1px solid #22272f;border-radius:10px;padding:8px}
+  .kpi span{display:block;font-size:9px;color:#8b95a5;letter-spacing:.05em;margin-bottom:3px}
+  .kpi b{font-size:13px;font-variant-numeric:tabular-nums}
+  .note{font-size:9.5px;color:#6f7a89;line-height:1.5;border-left:2px solid #2f3641;padding-left:7px;margin-bottom:10px}
+  .terms{font-size:10.5px;color:#a8b2c0;line-height:1.6}
+  .terms h3{font-size:11px;color:#e9edf3;margin:12px 0 3px;font-weight:600}
+  .terms h3:first-child{margin-top:0}
+  .terms p{margin:0}
+  .overlay{position:absolute;inset:0;background:rgba(7,9,11,.96);display:none;flex-direction:column;align-items:center;justify-content:center;padding:22px;text-align:center;gap:9px;z-index:9}
+  .overlay.show{display:flex}
+  .ovt{font-size:15px;font-weight:700}
+  .ovs{font-size:11px;color:#8b95a5;line-height:1.5}
+  .adbox{width:100%;height:76px;border:1px dashed #39414d;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:10.5px;color:#8b95a5;background:#12151a}
+  .cd{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+  .toast{position:absolute;left:14px;right:14px;bottom:12px;background:#22c55e;color:#04170a;font-size:10.5px;font-weight:600;padding:9px;border-radius:9px;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none;z-index:10}
+  .toast.show{opacity:1}
+  .toast.err{background:#ef4444;color:#fff}
+  .reg{width:100%;text-align:left}
+  .reg .inp{margin-bottom:8px}
+  .chk{display:flex;gap:7px;align-items:flex-start;font-size:10px;color:#8b95a5;text-align:left;margin-bottom:9px;line-height:1.4}
+  .chk input{margin:1px 0 0;accent-color:#22c55e}
+  .err{font-size:10px;color:#ef4444;min-height:13px;text-align:center;margin-bottom:4px}
+</style>
+</head>
+<body>
+<h2 class="sr-only">Juego de habilidad con tope de nivel, depósito declarado por ID de PIX, retiro diario y términos</h2>
+<div class="app">
+  <div class="hd">
+    <div class="brand">REP<i>ITE</i></div>
+    <div class="balbox"><div class="bal" id="bal">R$ 0,00</div><div class="bl" id="who">sin sesión</div></div>
+  </div>
+  <div class="tabs">
+    <div class="tab on" data-v="play">Jugar</div>
+    <div class="tab" data-v="wal">Billetera</div>
+    <div class="tab" data-v="trm">Términos</div>
+    <div class="tab" data-v="adm">Admin</div>
+  </div>
+
+  <div class="view on" id="v-play">
+    <div class="hud"><span>nivel <b id="lvl">1</b>/10</span><span>récord <b id="rec">1</b></span></div>
+    <div class="pot" id="pot">bote <b>R$ 0,00</b></div>
+    <div class="grid" id="grid">
+      <div class="pad" data-i="0"></div><div class="pad" data-i="1"></div>
+      <div class="pad" data-i="2"></div><div class="pad" data-i="3"></div>
+    </div>
+    <div class="msg" id="msg">Mira la secuencia y repítela. Cada nivel sube el bote.</div>
+    <div id="acts"><button class="btn" id="main">Apostar R$ 1,00</button></div>
+  </div>
+
+  <div class="view" id="v-wal">
+    <div class="lbl"><span>BILLETERA</span><button id="out">cerrar sesión</button></div>
+    <div class="goal"><i id="bar"></i></div>
+    <div class="gr"><span>mínimo de retiro R$ 10,00</span><span id="pct">0%</span></div>
+    <input class="inp" id="pix" placeholder="clave PIX (CPF, email, teléfono)" maxlength="40">
+    <div class="row" style="margin-bottom:7px">
+      <button class="btn gh sm" id="dep">Declarar depósito</button>
+      <button class="btn g sm" id="wd" disabled>Retirar R$ 10</button>
+    </div>
+    <div class="note">El depósito se acredita aquí pero el PIX lo recibe el operador. Guarda el ID de la transferencia: es lo que se cruza al pagarte.</div>
+    <div class="hist" id="hist"></div>
+  </div>
+
+  <div class="view" id="v-trm">
+    <div class="terms">
+      <h3>1. Qué es Repite</h3>
+      <p>Juego de habilidad. El resultado depende de la memoria y la atención del jugador, no de un sorteo. Cada ronda cuesta R$ 1,00 y la tabla de premios es fija y pública.</p>
+      <h3>2. Quién puede jugar</h3>
+      <p>Solo mayores de 18 años, con datos verdaderos. El CPF se valida por dígito verificador en el registro.</p>
+      <h3>3. Depósitos</h3>
+      <p>Mínimo R$ 10,00 y máximo R$ 50,00 durante el piloto. El jugador declara el depósito y el operador lo confirma por PIX contra el ID de la transferencia. Un depósito declarado y no pagado se descuenta al liquidar.</p>
+      <h3>4. Retiros</h3>
+      <p>Mínimo R$ 10,00, un retiro por día, pagado en hasta 24 horas a la misma clave PIX del titular. No se paga a terceros.</p>
+      <h3>5. Entrada y premios</h3>
+      <p>La entrada se descuenta al iniciar la ronda y no se devuelve si el jugador falla. El bote solo se acredita al pulsar Cobrar. La ronda está topada en el nivel 10, que paga R$ 5,50 y cierra automáticamente.</p>
+      <h3>6. Anuncios</h3>
+      <p>El anuncio recompensado acredita R$ 0,50 de saldo, pero no reembolsa la entrada perdida.</p>
+      <h3>7. Fallas técnicas</h3>
+      <p>Si el jugador recarga la página con una ronda en curso, la ronda se anula y la entrada vuelve al saldo.</p>
+      <h3>8. Piloto</h3>
+      <p>El servicio está en fase de prueba y puede suspenderse. En ese caso los saldos se devuelven por PIX en hasta 7 días.</p>
+      <h3>9. Datos</h3>
+      <p>CPF y clave PIX se usan solo para identificación y pago, conforme a la LGPD. No se ceden a terceros.</p>
+      <h3>10. Reclamos</h3>
+      <p>Plazo de 5 días desde el hecho, por el canal de soporte del operador.</p>
+    </div>
+  </div>
+
+  <div class="view" id="v-adm">
+    <div class="lbl">PANEL DEL OPERADOR</div>
+    <div class="kpis">
+      <div class="kpi"><span>depósitos declarados</span><b id="kDep">R$ 0,00</b></div>
+      <div class="kpi"><span>retiros pagados</span><b id="kWd">R$ 0,00</b></div>
+      <div class="kpi"><span>margen</span><b id="kGgr">R$ 0,00</b></div>
+      <div class="kpi"><span>en poder del jugador</span><b id="kBal">R$ 0,00</b></div>
+    </div>
+    <div class="note">Este panel muestra solo este teléfono. Los datos de cada jugador llegan por el chat, no por la app.</div>
+    <div class="hist" id="admHist"></div>
+  </div>
+
+  <div class="overlay" id="ov"></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+(function(){
+  var KEY='repite_v4', MIN=1000, MAXDEP=5000, MINDEP=1000, STAKE=100, AD=50, MAXLVL=10;
+  var PRIZES=[55,75,100,130,170,220,280,350,440,550];
+  var S={bal:0,rec:1,hist:[],dep:0,wd:0,user:null,live:0,lastWd:''};
+  try{var r=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(r){S={bal:r.bal||0,rec:r.rec||1,hist:r.hist||[],dep:r.dep||0,wd:r.wd||0,user:r.user||null,live:r.live||0,lastWd:r.lastWd||''};}
+  }catch(e){}
+
+  var $=function(id){return document.getElementById(id);};
+  var m=function(c){return 'R$ '+(c/100).toFixed(2).replace('.',',');};
+  var save=function(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+  var pads=[].slice.call(document.querySelectorAll('.pad'));
+  var msg=$('msg'),ov=$('ov'),toast=$('toast'),acts=$('acts'),potEl=$('pot');
+  var seq=[],pos=0,level=1,bote=0,state='idle',timers=[],ac=null;
+
+  function tone(i){
+    try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+      var o=ac.createOscillator(),g=ac.createGain();
+      o.type='sine';o.frequency.value=[392,523,659,784][i];
+      g.gain.setValueAtTime(.08,ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.2);
+      o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.21);
+    }catch(e){}
+  }
+  function say(t,c){msg.textContent=t;msg.className='msg'+(c?' '+c:'');}
+  function pop(t,err){toast.textContent=t;toast.className='toast show'+(err?' err':'');
+    setTimeout(function(){toast.classList.remove('show');},1700);}
+  function prize(n){return PRIZES[Math.min(n,PRIZES.length)-1];}
+  function today(){return new Date().toDateString();}
+
+  function cpfOK(v){
+    v=v.replace(/\D/g,'');
+    if(v.length!==11||/^(\d)\1{10}$/.test(v))return false;
+    var s=0,i;
+    for(i=0;i<9;i++)s+=+v[i]*(10-i);
+    if((s*10)%11%10!==+v[9])return false;
+    s=0;
+    for(i=0;i<10;i++)s+=+v[i]*(11-i);
+    return (s*10)%11%10===+v[10];
+  }
+
+  function render(){
+    $('bal').textContent=m(S.bal);
+    $('who').textContent=S.user?S.user.nm:'sin sesión';
+    $('lvl').textContent=level;$('rec').textContent=S.rec;
+    potEl.innerHTML='bote <b>'+m(bote)+'</b>';
+    var p=Math.min(100,Math.round(S.bal/MIN*100));
+    $('bar').style.width=p+'%';$('pct').textContent=p+'%';
+    var sameDay=(S.lastWd===today());
+    $('wd').disabled=S.bal<MIN||!S.user||sameDay;
+    $('wd').textContent=sameDay?'Retiro ya usado hoy':'Retirar R$ 10';
+    var h=$('hist');h.innerHTML='';
+    S.hist.slice(0,6).forEach(function(e){
+      var d=document.createElement('div');
+      var a=document.createElement('span');a.textContent=e.t;
+      var b=document.createElement('span');b.className=e.v>0?'in':'out';
+      b.textContent=(e.v>0?'+':'')+m(e.v);
+      d.appendChild(a);d.appendChild(b);h.appendChild(d);
+    });
+    var kD=$('kDep');
+    if(kD){
+      kD.textContent=m(S.dep);$('kWd').textContent=m(S.wd);
+      $('kGgr').textContent=m(S.dep-S.wd);$('kBal').textContent=m(S.bal);
+      var ah=$('admHist');ah.innerHTML='';
+      S.hist.forEach(function(e){
+        var d=document.createElement('div');
+        var a=document.createElement('span');a.textContent=e.t;
+        var b=document.createElement('span');b.className=e.v>0?'in':'out';
+        b.textContent=(e.v>0?'+':'')+m(e.v);
+        d.appendChild(a);d.appendChild(b);ah.appendChild(d);
+      });
+    }
+  }
+  function add(v,t){S.bal=Math.max(0,S.bal+v);S.hist.unshift({t:t,v:v});S.hist=S.hist.slice(0,40);save();render();}
+
+  function clear(){timers.forEach(clearTimeout);timers=[];}
+  function lock(b){pads.forEach(function(p){p.classList.toggle('lock',b);});}
+  function newSeq(){seq=[];for(var i=0;i<level+1;i++)seq.push(Math.floor(Math.random()*4));pos=0;}
+
+  function showSeq(){
+    state='show';lock(true);say('Memoriza…');
+    seq.forEach(function(v,k){
+      timers.push(setTimeout(function(){pads[v].classList.add('on');tone(v);},550+k*490));
+      timers.push(setTimeout(function(){pads[v].classList.remove('on');},550+k*490+320));
+    });
+    timers.push(setTimeout(function(){lock(false);state='input';say('Tu turno');},550+seq.length*490));
+  }
+
+  function bet(){
+    clear();ov.classList.remove('show');
+    if(!S.user){login();return;}
+    if(S.bal<STAKE){pop('Saldo insuficiente. Declara un depósito.',true);tab('wal');return;}
+    add(-STAKE,'entrada nivel 1');
+    level=1;bote=0;S.live=1;save();newSeq();render();showSeq();
+    acts.innerHTML='<button class="btn" disabled>Jugando…</button>';
+  }
+
+  function hit(i){
+    if(state!=='input')return;
+    pads[i].classList.add('on');tone(i);
+    setTimeout(function(){pads[i].classList.remove('on');},130);
+    if(i!==seq[pos]){fail();return;}
+    pos++;
+    if(pos===seq.length)won();
+  }
+
+  function won(){
+    state='choice';clear();lock(true);
+    bote+=prize(level);
+    if(level>S.rec)S.rec=level;
+    render();
+    if(level>=MAXLVL){
+      say('Nivel 10, tope de la ronda. Cobra y cierra.','good');
+      acts.innerHTML='<button class="btn g" id="cash">Cobrar '+m(bote)+' y cerrar</button>';
+      $('cash').onclick=cash;
+      return;
+    }
+    say('Nivel '+level+' superado. Bote: '+m(bote),'good');
+    acts.innerHTML='<div class="row"><button class="btn g" id="cash">Cobrar '+m(bote)+'</button>'+
+      '<button class="btn gh" id="next">Seguir</button></div>';
+    $('cash').onclick=cash;$('next').onclick=next;
+  }
+
+  function next(){if(level>=MAXLVL){cash();return;}level++;clear();newSeq();acts.innerHTML='<button class="btn" disabled>Jugando…</button>';render();showSeq();}
+
+  function cash(){
+    state='idle';lock(true);S.live=0;add(bote,'cobro nivel '+level);
+    say('Cobrado '+m(bote)+'. Bien jugado.','good');
+    bote=0;level=1;render();
+    acts.innerHTML='<button class="btn" id="main">Apostar R$ 1,00</button>';
+    $('main').onclick=bet;
+  }
+
+  function fail(){
+    state='over';clear();lock(true);S.live=0;
+    var lost=bote;bote=0;save();render();
+    say('Fallaste. Perdiste el bote de '+m(lost),'bad');
+    ov.innerHTML='<div class="ovt">Fallaste en el nivel '+level+'</div>'+
+      '<div class="ovs">Perdiste el bote de '+m(lost)+'.<br>Mira un anuncio y recibes '+m(AD)+' de saldo.</div>'+
+      '<div class="row" style="width:100%"><button class="btn g" id="ovAd">Ver anuncio</button>'+
+      '<button class="btn gh" id="ovRe">Nueva ronda</button></div>';
+    ov.classList.add('show');
+    $('ovAd').onclick=ad;$('ovRe').onclick=function(){ov.classList.remove('show');bet();};
+  }
+
+  function ad(){
+    var t=5;
+    ov.innerHTML='<div class="ovt">Anuncio recompensado</div><div class="adbox">espacio publicitario</div>'+
+      '<div class="cd" id="cd">5</div><div class="ovs">al terminar recibes '+m(AD)+' de saldo</div>';
+    var iv=setInterval(function(){
+      t--;var c=$('cd');if(c)c.textContent=t;
+      if(t<=0){clearInterval(iv);add(AD,'anuncio recompensado');ov.classList.remove('show');bet();}
+    },1000);
+  }
+
+  function depModal(){
+    if(!S.user){login();return;}
+    ov.innerHTML='<div class="ovt">Declarar depósito</div>'+
+      '<div class="ovs">Manda el PIX y pega aquí el ID de la transferencia. De R$ 10 a R$ 50.</div>'+
+      '<div class="reg"><input class="inp" id="dVal" placeholder="monto en R$ (10 a 50)" inputmode="numeric" maxlength="3">'+
+      '<input class="inp" id="dId" placeholder="ID / comprobante del PIX" maxlength="40">'+
+      '<div class="err" id="dErr"></div>'+
+      '<button class="btn g" id="dGo">Declarar</button></div>';
+    ov.classList.add('show');
+    $('dGo').onclick=function(){
+      var v=parseInt($('dVal').value.replace(/\D/g,''),10);
+      var id=$('dId').value.trim();
+      var e=$('dErr');e.textContent='';
+      if(!v||v<MINDEP/100||v>MAXDEP/100){e.textContent='Entre R$ 10 y R$ 50.';return;}
+      if(id.length<5){e.textContent='Pega el ID del comprobante.';return;}
+      add(v*100,'depósito declarado · '+id);
+      S.dep+=v*100;save();render();ov.classList.remove('show');
+      pop('Declarados '+m(v*100)+'. Pendiente de confirmar.');
+    };
+  }
+
+  function login(){
+    clear();lock(true);
+    ov.innerHTML='<div class="ovt">Crear cuenta</div>'+
+      '<div class="ovs">Piloto cerrado. Solo mayores de 18.</div>'+
+      '<div class="reg"><input class="inp" id="rNm" placeholder="nombre y apellido" maxlength="30">'+
+      '<input class="inp" id="rCpf" placeholder="CPF" maxlength="14" inputmode="numeric">'+
+      '<input class="inp" id="rPix" placeholder="clave PIX para retiros" maxlength="40">'+
+      '<label class="chk"><input type="checkbox" id="rOk"><span>Tengo 18 años o más y acepto los términos de la pestaña Términos.</span></label>'+
+      '<div class="err" id="rErr"></div>'+
+      '<button class="btn g" id="rGo">Crear cuenta</button></div>';
+    ov.classList.add('show');
+    var cpf=$('rCpf');
+    cpf.oninput=function(){
+      var v=cpf.value.replace(/\D/g,'').slice(0,11);
+      v=v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');
+      cpf.value=v;
+    };
+    $('rGo').onclick=function(){
+      var nm=$('rNm').value.trim(), c=cpf.value, px=$('rPix').value.trim(), ok=$('rOk').checked;
+      var e=$('rErr');e.textContent='';
+      if(nm.length<3){e.textContent='Escribe tu nombre.';return;}
+      if(!cpfOK(c)){e.textContent='CPF inválido.';return;}
+      if(px.length<4){e.textContent='Escribe una clave PIX.';return;}
+      if(!ok){e.textContent='Confirma que tienes 18 años.';return;}
+      var parts=nm.split(' ');
+      S.user={nm:parts[0]+' '+(parts[1]||'').charAt(0)+'.',cpf:c};
+      $('pix').value=px;save();render();ov.classList.remove('show');lock(false);
+      say('Cuenta creada. Declara un depósito para jugar.');pop('Bienvenido, '+S.user.nm);
+      acts.innerHTML='<button class="btn" id="main">Apostar R$ 1,00</button>';$('main').onclick=bet;
+    };
+  }
+
+  pads.forEach(function(p){p.addEventListener('click',function(){hit(+p.dataset.i);});});
+
+  function tab(v){
+    [].slice.call(document.querySelectorAll('.tab')).forEach(function(t){t.classList.toggle('on',t.dataset.v===v);});
+    [].slice.call(document.querySelectorAll('.view')).forEach(function(x){x.classList.toggle('on',x.id==='v-'+v);});
+  }
+  [].slice.call(document.querySelectorAll('.tab')).forEach(function(t){t.onclick=function(){tab(t.dataset.v);};});
+
+  $('dep').onclick=depModal;
+  $('wd').onclick=function(){
+    if(S.bal<MIN)return;
+    if(S.lastWd===today()){pop('Ya retiraste hoy. Vuelve mañana.',true);return;}
+    var k=$('pix').value.trim();
+    if(!k){pop('Escribe la clave PIX de destino',true);return;}
+    add(-MIN,'retiro PIX · '+k);
+    S.wd+=MIN;S.lastWd=today();save();render();
+    pop('Retiro declarado. Paga en 24 h.');
+  };
+  $('out').onclick=function(){S.user=null;S.live=0;save();render();level=1;bote=0;say('Sesión cerrada.');login();};
+
+  level=1;bote=0;
+  if(S.live){add(STAKE,'ronda anulada, entrada devuelta');S.live=0;save();}
+  render();
+  acts.innerHTML='<button class="btn" id="main">Apostar R$ 1,00</button>';
+  $('main').onclick=bet;
+  if(!S.user)login();
+})();
+</script>
+</body>
+</html>
