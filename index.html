@@ -245,10 +245,10 @@
   function showSeq(){
     state='show';lock(true);say('Memoriza…');
     seq.forEach(function(v,k){
-      timers.push(setTimeout(function(){pads[v].classList.add('on');tone(v);},550+k*490));
-      timers.push(setTimeout(function(){pads[v].classList.remove('on');},550+k*490+320));
+      timers.push(setTimeout(function(){pads[v].classList.add('on');tone(v);},550+k*800));
+      timers.push(setTimeout(function(){pads[v].classList.remove('on');},550+k*800+600));
     });
-    timers.push(setTimeout(function(){lock(false);state='input';say('Tu turno');},550+seq.length*490));
+    timers.push(setTimeout(function(){lock(false);state='input';say('Tu turno');},550+seq.length*800));
   }
 
   function bet(){
